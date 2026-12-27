@@ -1,4 +1,5 @@
 'use client';
+import BuyAdvisor from '@/components/BuyAdvisor';
 import WeatherOutfitCard from '@/components/WeatherOutfitCard';
 import type { WeatherInfo } from '@/lib/weather';
 import ClosetInsights from '@/components/ClosetInsights';
@@ -924,6 +925,8 @@ export default function Home() {
                 </button>
               </div>
             </section>
+
+            <BuyAdvisor profile={profile} closet={closet} />
           </div>
         )}
 
@@ -939,7 +942,7 @@ export default function Home() {
                 クローゼットに登録されているトップスとボトムスから、相性の良い組み合わせを自動で計算しています。
               </p>
             </div>
-            
+
             <WeatherOutfitCard onWeatherChange={setTodayWeather} />
 
             {recommendedOutfits.length > 0 ? (
