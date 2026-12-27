@@ -1,4 +1,6 @@
 'use client';
+import WeatherOutfitCard from '@/components/WeatherOutfitCard';
+import type { WeatherInfo } from '@/lib/weather';
 import ClosetInsights from '@/components/ClosetInsights';
 import DiagnosisWizard, { type WizardResult } from '@/components/DiagnosisWizard';
 import { supabase } from '@/lib/supabase';
@@ -136,6 +138,7 @@ export default function Home() {
 
   // UI状態
   const [activeTab, setActiveTab] = useState<ActiveTab>('check');
+  const [todayWeather, setTodayWeather] = useState<WeatherInfo | null>(null);
   const [showAdvancedProfile, setShowAdvancedProfile] = useState(false);
 
   // テスト対象の服
@@ -936,6 +939,8 @@ export default function Home() {
                 クローゼットに登録されているトップスとボトムスから、相性の良い組み合わせを自動で計算しています。
               </p>
             </div>
+            
+            <WeatherOutfitCard onWeatherChange={setTodayWeather} />
 
             {recommendedOutfits.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
