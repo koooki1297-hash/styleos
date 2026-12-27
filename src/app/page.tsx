@@ -45,7 +45,7 @@ const SKELETAL_LABELS: Record<SkeletalType, { label: string; desc: string }> = {
   natural: { label: 'ナチュラル', desc: 'ラフ・ゆったりサイズが得意' },
 };
 
-const FACE_LABELS: Record<FaceDetail8, string> = {
+const FACE_LABELS: Record<string, string> = {
   charming_soft: 'チャーミングソフト',
   charming_hard: 'チャーミングハード',
   fresh_soft: 'フレッシュソフト',
