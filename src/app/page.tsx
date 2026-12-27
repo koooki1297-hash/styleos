@@ -1,4 +1,5 @@
 'use client';
+import ClosetInsights from '@/components/ClosetInsights';
 import DiagnosisWizard, { type WizardResult } from '@/components/DiagnosisWizard';
 import { supabase } from '@/lib/supabase';
 import { useState, useMemo, useEffect } from 'react';
@@ -1020,6 +1021,7 @@ export default function Home() {
 
         {/* ===== タブ3：クローゼット ===== */}
         {activeTab === 'closet' && (
+          <div className="space-y-6">
           <section className="bg-white rounded-3xl border border-stone-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.02)] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1118,6 +1120,15 @@ export default function Home() {
               ))}
             </div>
           </section>
+
+            <ClosetInsights
+              items={rankedCloset.map((r) => ({ item: r.item, totalScore: r.score.totalScore }))}
+              onSelectItem={(selected) => {
+                setItem(selected);
+                setActiveTab('check');
+              }}
+            />
+          </div>
         )}
 
         {/* ===== タブ4：自分のタイプ設定 ===== */}

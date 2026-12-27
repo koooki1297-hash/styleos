@@ -319,3 +319,39 @@ export function calculateMatchScore(
     synthesisTip,
   };
 }
+export type ItemCategory =
+  | 'tops'
+  | 'bottoms'
+  | 'outerwear'
+  | 'shoes'
+  | 'accessory'; // 靴・小物を追加
+
+export type ItemZone = 'face_frame' | 'upper' | 'lower' | 'foot'; // 足元を追加
+
+export type SeasonTag = 'spring' | 'summer' | 'autumn' | 'winter';
+export type SceneTag = 'work' | 'casual' | 'date' | 'relax';
+
+export interface ClothingItem {
+  display_name: string;
+  category: ItemCategory;
+  zone: ItemZone;
+  color_attributes: {
+    undertone: 'warm' | 'cool' | 'neutral';
+    brightness: 'high' | 'mid' | 'low';
+    saturation: 'high' | 'mid' | 'low';
+  };
+  material: {
+    thickness: 'thin' | 'mid' | 'thick';
+    stiffness: 'soft' | 'mid' | 'high';
+    surface: 'smooth' | 'rough';
+  };
+  silhouette: {
+    fit: 'tight' | 'just' | 'oversized';
+    neck_type?: string;
+  };
+  taste_tags: string[];
+  // ▼ ここから新規追加（任意項目なので既存データとも互換あり）
+  seasons?: SeasonTag[];
+  scenes?: SceneTag[];
+  image_url?: string; // Step 3の写真保存用
+}
