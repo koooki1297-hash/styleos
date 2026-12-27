@@ -26,7 +26,7 @@ import WeatherOutfitCard from '@/components/WeatherOutfitCard';
 import BuyAdvisor from '@/components/BuyAdvisor';
 import type { WeatherInfo } from '@/lib/weather';
 
-type ActiveTab = 'check' | 'outfits' | 'closet' | 'profile';
+type ActiveTab = 'diagnosis' | 'outfits' | 'closet' | 'profile';
 
 interface SavedItem extends ClothingItem {
   id: string;
@@ -142,7 +142,7 @@ export default function Home() {
   const [faceDetail8, setFaceDetail8] = useState<FaceDetail8>('soft_elegant');
 
   // UI状態
-  const [activeTab, setActiveTab] = useState<ActiveTab>('check');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('diagnosis');
   const [todayWeather, setTodayWeather] = useState<WeatherInfo | null>(null);
   const [closetFilter, setClosetFilter] = useState<'all' | ItemCategory>('all');
   const [item, setItem] = useState<ClothingItem>(DEFAULT_ITEM);
@@ -392,7 +392,7 @@ export default function Home() {
         )}
 
         {/* ===== タブ1：服を採点 ===== */}
-        {activeTab === 'check' && (
+        {activeTab === 'diagnosis' && (
           <div className="space-y-6">
             {/* 一番上：大型のAI買い物相談・写真診断 */}
             <BuyAdvisor
@@ -570,7 +570,7 @@ export default function Home() {
                     key={saved.id}
                     onClick={() => {
                       setItem(saved);
-                      setActiveTab('check');
+                      setActiveTab('diagnosis');
                     }}
                     className="cursor-pointer group rounded-2xl border border-stone-200/80 bg-stone-50/50 hover:border-stone-400 transition overflow-hidden flex flex-col"
                   >
