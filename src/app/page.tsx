@@ -616,7 +616,7 @@ export default function Home() {
               items={rankedCloset.map((r) => ({ item: r.item, totalScore: r.score.totalScore }))}
               onSelectItem={(selected) => {
                 setItem(selected);
-                setActiveTab('check');
+                setActiveTab('diagnosis');
               }}
             />
           </div>
