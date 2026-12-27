@@ -1,36 +1,39 @@
 'use client';
 
-type TabKey = 'diagnosis' | 'closet' | 'outfits' | 'profile';
+import { Sparkles, Shirt, Layers, User } from 'lucide-react';
 
-export default function BottomNav({
-  activeTab,
-  onChange,
-}: {
+export type TabKey = 'diagnosis' | 'closet' | 'outfits' | 'profile';
+
+interface BottomNavProps {
   activeTab: TabKey;
   onChange: (tab: TabKey) => void;
-}) {
-  const items: { key: TabKey; label: string; icon: string }[] = [
-    { key: 'diagnosis', label: '診断', icon: '✨' },
-    { key: 'closet', label: 'クローゼット', icon: '👕' },
-    { key: 'outfits', label: 'コーデ', icon: '🪞' },
-    { key: 'profile', label: 'プロフィール', icon: '👤' },
-  ];
+}
 
+const TABS: Array<{ id: TabKey; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'diagnosis', label: '診断', Icon: Sparkles },
+  { id: 'closet', label: 'クローゼット', Icon: Shirt },
+  { id: 'outfits', label: 'コーデ', Icon: Layers },
+  { id: 'profile', label: 'プロフィール', Icon: User },
+];
+
+export default function BottomNav({ activeTab, onChange }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-gray-200 pb-[env(safe-area-inset-bottom)]">
-      <div className="max-w-lg mx-auto grid grid-cols-4 h-16">
-        {items.map((item) => {
-          const active = activeTab === item.key;
+    <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/80">
+      <div className="max-w-5xl mx-auto grid grid-cols-4 h-16">
+        {TABS.map(({ id, label, Icon }) => {
+          const active = activeTab === id;
           return (
             <button
-              key={item.key}
-              onClick={() => onChange(item.key)}
-              className={`tap-scale flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active ? 'text-indigo-700' : 'text-gray-400 hover:text-gray-600'
+              key={id}
+              onClick={() => onChange(id)}
+              className={`flex flex-col items-center justify-center gap-1 transition ${
+                active ? 'text-stone-900' : 'text-stone-400 hover:text-stone-700'
               }`}
             >
-              <span className="text-lg leading-none">{item.icon}</span>
-              <span>{item.label}</span>
+              <Icon className={`w-5 h-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+              <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>
+                {label}
+              </span>
             </button>
           );
         })}

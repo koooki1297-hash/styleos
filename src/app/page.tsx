@@ -140,6 +140,44 @@ export default function Home() {
   const [season2nd, setSeason2nd] = useState<Season | ''>('spring');
   const [priorityAxis, setPriorityAxis] = useState<PriorityAxis>('brightness');
   const [faceDetail8, setFaceDetail8] = useState<FaceDetail8>('soft_elegant');
+const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+useEffect(() => {
+  const saved = typeof window !== 'undefined' ? localStorage.getItem('styleos_avatar_url') : null;
+  if (saved) setAvatarUrl(saved);
+}, []);
+
+const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  // まず即時プレビュー & localStorage保存（オフラインでも動く）
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || '');
+    setAvatarUrl(dataUrl);
+    try {
+      localStorage.setItem('styleos_avatar_url', dataUrl);
+    } catch {
+      // 容量超過時は無視
+    }
+  };
+  reader.readAsDataURL(file);
+
+  // Supabase Storage が使えればアップロードして公開URLに差し替え
+  try {
+    const ext = file.name.split('.').pop() || 'jpg';
+    const path = `avatars/user-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('item-images').upload(path, file, { upsert: true });
+    if (!error) {
+      const { data } = supabase.storage.from('item-images').getPublicUrl(path);
+      setAvatarUrl(data.publicUrl);
+      localStorage.setItem('styleos_avatar_url', data.publicUrl);
+    }
+  } catch {
+    // 失敗してもローカルプレビューは維持
+  }
+};
 
   // UI状態
   const [activeTab, setActiveTab] = useState<ActiveTab>('diagnosis');
@@ -634,6 +672,25 @@ export default function Home() {
                 設定を変えると、すべての採点・コーデ提案・買い判断にリアルタイムで反映されます。
               </p>
             </div>
+                   {/* プロフィール画像の設定 */}
+       <div className="flex items-center gap-4 pb-4 border-b border-stone-100">
+         <label className="relative w-16 h-16 rounded-full overflow-hidden border border-stone-200 bg-stone-100 cursor-pointer shrink-0 flex items-center justify-center hover:opacity-85 transition">
+           {avatarUrl ? (
+             /* eslint-disable-next-line @next/next/no-img-element */
+             <img src={avatarUrl} alt="プロフィール画像" className="w-full h-full object-cover" />
+           ) : (
+             <span className="text-xs font-medium text-stone-400">写真</span>
+           )}
+           <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+         </label>
+         <div>
+           <p className="text-sm font-bold text-stone-900">プロフィール画像</p>
+           <p className="text-xs text-stone-500 mt-0.5">
+             丸いアイコンをタップして好きな写真を設定できます
+           </p>
+         </div>
+       </div>
+
 
             {/* パーソナルカラー */}
             <div className="space-y-2.5">
