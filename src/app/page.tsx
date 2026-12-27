@@ -21,11 +21,12 @@ import {
 } from '@/lib/calculateMatchScore';
 import { supabase } from '@/lib/supabase';
 import BottomNav from '@/components/BottomNav';
-type ActiveTab = 'check' | 'outfits' | 'closet' | 'profile';
 import ClosetInsights from '@/components/ClosetInsights';
 import WeatherOutfitCard from '@/components/WeatherOutfitCard';
 import BuyAdvisor from '@/components/BuyAdvisor';
 import type { WeatherInfo } from '@/lib/weather';
+
+type ActiveTab = 'check' | 'outfits' | 'closet' | 'profile';
 
 interface SavedItem extends ClothingItem {
   id: string;
@@ -74,7 +75,7 @@ const DEFAULT_ITEM = {
     neck_type: 'collar',
   },
   taste_tags: ['clean', 'minimal', 'classic'],
-};
+} as unknown as ClothingItem;
 
 const INITIAL_CLOSET: SavedItem[] = [
   {
@@ -117,7 +118,7 @@ const INITIAL_CLOSET: SavedItem[] = [
     silhouette: { fit: 'oversized' },
     taste_tags: ['casual', 'natural'],
   },
-];
+] as SavedItem[];
 
 const CATEGORY_FILTER_TABS: Array<{ id: 'all' | ItemCategory; label: string }> = [
   { id: 'all', label: 'すべて' },
@@ -163,9 +164,12 @@ export default function Home() {
               display_name: String(row.display_name ?? 'アイテム'),
               category: (row.category as ItemCategory) ?? 'tops',
               zone: (row.zone as ClothingItem['zone']) ?? 'upper',
-              color_attributes: (row.color_attributes as ClothingItem['color_attributes']) ?? DEFAULT_ITEM.color_attributes,
+              color_attributes:
+                (row.color_attributes as ClothingItem['color_attributes']) ??
+                DEFAULT_ITEM.color_attributes,
               material: (row.material as ClothingItem['material']) ?? DEFAULT_ITEM.material,
-              silhouette: (row.silhouette as ClothingItem['silhouette']) ?? DEFAULT_ITEM.silhouette,
+              silhouette:
+                (row.silhouette as ClothingItem['silhouette']) ?? DEFAULT_ITEM.silhouette,
               taste_tags: (row.taste_tags as string[]) ?? ['clean'],
               seasons: row.seasons as ClothingItem['seasons'],
               scenes: row.scenes as ClothingItem['scenes'],
@@ -181,29 +185,40 @@ export default function Home() {
   }, []);
 
   const profile: UserStyleProfile = useMemo(
-    () => ({
-      personal_color: {
-        base_1st: season,
-        base_2nd: season2nd || undefined,
-        priority_axis: priorityAxis,
-      },
-      skeletal: {
-        base_type: upperSkeletal,
-        parts_override: {
-          upper_body: upperSkeletal,
-          lower_body: lowerSkeletal,
-          skin_texture: skinTexture,
+    () =>
+      ({
+        personal_color: {
+          base_1st: season,
+          base_2nd: season2nd || undefined,
+          priority_axis: priorityAxis,
         },
-        modifiers: {
-          thickness,
+        skeletal: {
+          base_type: upperSkeletal,
+          parts_override: {
+            upper_body: upperSkeletal,
+            lower_body: lowerSkeletal,
+            skin_texture: skinTexture,
+          },
+          modifiers: {
+            thickness,
+          },
         },
-      },
-      face_type: {
-        detail_8: faceDetail8,
-        generation_score: isAdultFace ? 0.75 : 0.25,
-      },
-    } as UserStyleProfile),
-    [season, season2nd, priorityAxis, upperSkeletal, lowerSkeletal, skinTexture, thickness, faceDetail8, isAdultFace]
+        face_type: {
+          detail_8: faceDetail8,
+          generation_score: isAdultFace ? 0.75 : 0.25,
+        },
+      } as UserStyleProfile),
+    [
+      season,
+      season2nd,
+      priorityAxis,
+      upperSkeletal,
+      lowerSkeletal,
+      skinTexture,
+      thickness,
+      faceDetail8,
+      isAdultFace,
+    ]
   );
 
   const score = useMemo(() => calculateMatchScore(profile, item), [profile, item]);
@@ -223,7 +238,9 @@ export default function Home() {
   }, [rankedCloset, closetFilter]);
 
   const recommendedOutfits = useMemo(() => {
-    const tops = rankedCloset.filter((e) => e.item.category === 'tops' || e.item.category === 'outerwear');
+    const tops = rankedCloset.filter(
+      (e) => e.item.category === 'tops' || e.item.category === 'outerwear'
+    );
     const bottoms = rankedCloset.filter((e) => e.item.category === 'bottoms');
     const shoes = rankedCloset.filter((e) => e.item.category === 'shoes');
 
@@ -288,7 +305,8 @@ export default function Home() {
 
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - Math.max(0, Math.min(100, score.totalScore)) / 100);
+  const strokeDashoffset =
+    circumference * (1 - Math.max(0, Math.min(100, score.totalScore)) / 100);
 
   const handleSaveItemToCloset = async (target: ClothingItem, file: File | null = null) => {
     let imageUrl = target.image_url;
@@ -346,6 +364,9 @@ export default function Home() {
       // デモデータ削除時は無視
     }
   };
+
+  // breakdownの型差異を安全に吸収
+  const breakdown = score.breakdown as Record<string, number> | undefined;
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-stone-900 pb-24">
@@ -420,9 +441,9 @@ export default function Home() {
 
                 {/* 右：3軸のバー（色・形・雰囲気） */}
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
-　　　　　　　　　　　<ScoreBar label="色" value={score.breakdown?.color ?? 0} max={35} color="bg-sky-500" />
-　　　　　　　　　　　<ScoreBar label="形" value={score.breakdown?.skeletal ?? 0} max={35} color="bg-emerald-500" />
-　　　　　　　　　　　<ScoreBar label="雰囲気" value={score.breakdown?.face ?? 0} max={30} color="bg-indigo-500" />
+                  <ScoreBar label="色" value={breakdown?.color ?? 0} max={35} color="bg-sky-500" />
+                  <ScoreBar label="形" value={breakdown?.skeletal ?? breakdown?.shape ?? 0} max={35} color="bg-emerald-500" />
+                  <ScoreBar label="雰囲気" value={breakdown?.face ?? breakdown?.vibe ?? 0} max={30} color="bg-indigo-500" />
                 </div>
               </div>
 
@@ -465,12 +486,16 @@ export default function Home() {
                       <div className="flex items-center justify-between">
                         <span
                           className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                            index === 0 ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600'
+                            index === 0
+                              ? 'bg-stone-900 text-white'
+                              : 'bg-white border border-stone-200 text-stone-600'
                           }`}
                         >
                           TOP {index + 1}
                         </span>
-                        <span className="text-sm font-bold text-stone-900">{outfit.comboScore}点</span>
+                        <span className="text-sm font-bold text-stone-900">
+                          {outfit.comboScore}点
+                        </span>
                       </div>
 
                       {outfit.weatherMatched && (
@@ -628,7 +653,11 @@ export default function Home() {
                       <span className={`w-2.5 h-2.5 rounded-full ${SEASON_LABELS[s].dot}`} />
                       <span className="text-xs font-bold">{SEASON_LABELS[s].sub}</span>
                     </div>
-                    <p className={`text-[10px] ${season === s ? 'text-stone-300' : 'text-stone-500'}`}>
+                    <p
+                      className={`text-[10px] ${
+                        season === s ? 'text-stone-300' : 'text-stone-500'
+                      }`}
+                    >
                       {SEASON_LABELS[s].desc}
                     </p>
                   </button>
@@ -763,7 +792,7 @@ export default function Home() {
         )}
       </main>
 
-      <BottomNav activeTab={activeTab} onChange={setActiveTab} />
+      <BottomNav activeTab={activeTab as any} onChange={setActiveTab as any} />
     </div>
   );
 }
