@@ -20,7 +20,8 @@ import {
   type UserStyleProfile,
 } from '@/lib/calculateMatchScore';
 import { supabase } from '@/lib/supabase';
-import BottomNav, { type ActiveTab } from '@/components/BottomNav';
+import BottomNav from '@/components/BottomNav';
+type ActiveTab = 'check' | 'outfits' | 'closet' | 'profile';
 import ClosetInsights from '@/components/ClosetInsights';
 import WeatherOutfitCard from '@/components/WeatherOutfitCard';
 import BuyAdvisor from '@/components/BuyAdvisor';
@@ -54,7 +55,7 @@ const FACE_LABELS: Record<FaceDetail8, string> = {
   cool_hard: 'クールハード',
 };
 
-const DEFAULT_ITEM: ClothingItem = {
+const DEFAULT_ITEM = {
   display_name: 'ネイビー テーラードジャケット',
   category: 'outerwear',
   zone: 'face_frame',
@@ -201,7 +202,7 @@ export default function Home() {
         detail_8: faceDetail8,
         generation_score: isAdultFace ? 0.75 : 0.25,
       },
-    }),
+    } as UserStyleProfile),
     [season, season2nd, priorityAxis, upperSkeletal, lowerSkeletal, skinTexture, thickness, faceDetail8, isAdultFace]
   );
 
@@ -419,9 +420,9 @@ export default function Home() {
 
                 {/* 右：3軸のバー（色・形・雰囲気） */}
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <ScoreBar label="色" value={score.breakdown?.color ?? 0} max={35} color="bg-sky-500" />
-                  <ScoreBar label="形" value={score.breakdown?.shape ?? 0} max={35} color="bg-emerald-500" />
-                  <ScoreBar label="雰囲気" value={score.breakdown?.vibe ?? 0} max={30} color="bg-indigo-500" />
+　　　　　　　　　　　<ScoreBar label="色" value={score.breakdown?.color ?? 0} max={35} color="bg-sky-500" />
+　　　　　　　　　　　<ScoreBar label="形" value={score.breakdown?.skeletal ?? 0} max={35} color="bg-emerald-500" />
+　　　　　　　　　　　<ScoreBar label="雰囲気" value={score.breakdown?.face ?? 0} max={30} color="bg-indigo-500" />
                 </div>
               </div>
 
